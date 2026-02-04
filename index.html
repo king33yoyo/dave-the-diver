@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潜水员戴夫 - 游戏助手</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .creature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .dish-card:hover { transform: scale(1.05); }
+        .ingredient-link:hover { color: #3B82F6; cursor: pointer; text-decoration: underline; }
+        .tab-active { border-bottom: 3px solid #3B82F6; color: #3B82F6; }
+        .depth-indicator { background: linear-gradient(to bottom, #60A5FA, #1E40AF); }
+        .rarity-common { border-left: 4px solid #10B981; }
+        .rarity-uncommon { border-left: 4px solid #3B82F6; }
+        .rarity-rare { border-left: 4px solid #8B5CF6; }
+        .rarity-epic { border-left: 4px solid #F59E0B; }
+        .rarity-legendary { border-left: 4px solid #EF4444; }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-blue-50 to-blue-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-blue-900 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-fish text-3xl"></i>
+                <h1 class="text-2xl font-bold">潜水员戴夫 - 游戏助手</h1>
+            </div>
+            <nav class="flex space-x-6">
+                <button onclick="showTab('creatures')" class="tab-btn tab-active px-4 py-2 font-medium transition-colors" data-tab="creatures">
+                    <i class="fas fa-fish mr-2"></i>海洋生物
+                </button>
+                <button onclick="showTab('dishes')" class="tab-btn px-4 py-2 font-medium transition-colors" data-tab="dishes">
+                    <i class="fas fa-utensils mr-2"></i>料理食谱
+                </button>
+                <button onclick="showTab('ingredients')" class="tab-btn px-4 py-2 font-medium transition-colors" data-tab="ingredients">
+                    <i class="fas fa-carrot mr-2"></i>食材图鉴
+                </button>
+                <button onclick="showTab('guide')" class="tab-btn px-4 py-2 font-medium transition-colors" data-tab="guide">
+                    <i class="fas fa-book mr-2"></i>游戏攻略
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        <!-- 海洋生物页面 -->
+        <section id="creatures" class="tab-content">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-3xl font-bold mb-4 text-blue-900">
+                    <i class="fas fa-fish mr-3"></i>海洋生物图鉴
+                </h2>
+                
+                <!-- 搜索和筛选 -->
+                <div class="mb-6 flex flex-wrap gap-4">
+                    <div class="flex-1 min-w-64">
+                        <input type="text" id="creatureSearch" placeholder="搜索海洋生物..." 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <select id="depthFilter" class="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">所有深度</option>
+                        <option value="0-50">0-50米 (浅海)</option>
+                        <option value="50-130">50-130米 (中海)</option>
+                        <option value="130-200">130-200米 (深海)</option>
+                        <option value="200+">200米+ (深渊)</option>
+                    </select>
+                    <select id="rarityFilter" class="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">所有稀有度</option>
+                        <option value="common">常见</option>
+                        <option value="uncommon">少见</option>
+                        <option value="rare">稀有</option>
+                        <option value="epic">史诗</option>
+                        <option value="legendary">传说</option>
+                    </select>
+                </div>
+
+                <!-- 生物卡片网格 -->
+                <div id="creaturesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- 动态生成的生物卡片将在这里 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 料理食谱页面 -->
+        <section id="dishes" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-3xl font-bold mb-4 text-blue-900">
+                    <i class="fas fa-utensils mr-3"></i>料理食谱
+                </h2>
+                
+                <!-- 搜索筛选 -->
+                <div class="mb-6">
+                    <input type="text" id="dishSearch" placeholder="搜索料理..." 
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- 料理卡片网格 -->
+                <div id="dishesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 动态生成的料理卡片将在这里 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 食材图鉴页面 -->
+        <section id="ingredients" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-3xl font-bold mb-4 text-blue-900">
+                    <i class="fas fa-carrot mr-3"></i>食材图鉴
+                </h2>
+                
+                <!-- 搜索筛选 -->
+                <div class="mb-6">
+                    <input type="text" id="ingredientSearch" placeholder="搜索食材..." 
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- 食材网格 -->
+                <div id="ingredientsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- 动态生成的食材卡片将在这里 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏攻略页面 -->
+        <section id="guide" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-3xl font-bold mb-6 text-blue-900">
+                    <i class="fas fa-book mr-3"></i>游戏攻略
+                </h2>
+                
+                <div class="space-y-6">
+                    <!-- 新手攻略 -->
+                    <div class="border-l-4 border-blue-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-3 text-blue-800">
+                            <i class="fas fa-graduation-cap mr-2"></i>新手入门指南
+                        </h3>
+                        <div class="prose max-w-none">
+                            <h4 class="text-lg font-semibold mb-2">1. 基础操作</h4>
+                            <ul class="list-disc pl-6 mb-4">
+                                <li><strong>移动控制：</strong>使用方向键或WASD控制戴夫移动</li>
+                                <li><strong>潜水：</strong>空格键下潜，注意氧气消耗</li>
+                                <li><strong>捕捞：</strong>接近鱼类后点击或按E键捕捉</li>
+                                <li><strong>武器切换：</strong>数字键1-5切换不同武器</li>
+                            </ul>
+                            
+                            <h4 class="text-lg font-semibold mb-2">2. 氧气管理</h4>
+                            <ul class="list-disc pl-6 mb-4">
+                                <li>注意观察氧气表，及时返回水面</li>
+                                <li>升级氧气瓶容量是优先事项</li>
+                                <li>深海带氧气补充剂</li>
+                            </ul>
+                            
+                            <h4 class="text-lg font-semibold mb-2">3. 装备升级</h4>
+                            <ul class="list-disc pl-6">
+                                <li>优先升级鱼枪和氧气瓶</li>
+                                <li>潜水服提升防御力</li>
+                                <li>手电筒照亮深海区域</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 海洋生物捕捉技巧 -->
+                    <div class="border-l-4 border-green-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-3 text-green-800">
+                            <i class="fas fa-fish mr-2"></i>海洋生物捕捉技巧
+                        </h3>
+                        <div class="prose max-w-none">
+                            <h4 class="text-lg font-semibold mb-2">按深度分类</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <h5 class="font-semibold text-blue-700">浅海区域 (0-50米)</h5>
+                                    <ul class="list-disc pl-6">
+                                        <li>热带鱼、小丑鱼 - 容易捕捉</li>
+                                        <li>河豚 - 小心毒刺</li>
+                                        <li>海龟 - 游泳速度快</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h5 class="font-semibold text-blue-800">中海区域 (50-130米)</h5>
+                                    <ul class="list-disc pl-6">
+                                        <li>石斑鱼、鲷鱼 - 中等难度</li>
+                                        <li>鳗鱼 - 喜欢躲藏</li>
+                                        <li>小鲨鱼 - 具有攻击性</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h5 class="font-semibold text-indigo-800">深海区域 (130-200米)</h5>
+                                    <ul class="list-disc pl-6">
+                                        <li>金枪鱼、旗鱼 - 游泳极快</li>
+                                        <li>大型鲨鱼 - 危险，需重武器</li>
+                                        <li>深海发光鱼类 - 特殊价值</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h5 class="font-semibold text-purple-800">深渊区域 (200米+)</h5>
+                                    <ul class="list-disc pl-6">
+                                        <li>稀有深海鱼类 - 高价值</li>
+                                        <li>巨型章鱼、乌贼 - Boss级</li>
+                                        <li>古代鱼类 - 极其稀有</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 料理经营策略 -->
+                    <div class="border-l-4 border-orange-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-3 text-orange-800">
+                            <i class="fas fa-utensils mr-2"></i>寿司店经营策略
+                        </h3>
+                        <div class="prose max-w-none">
+                            <h4 class="text-lg font-semibold mb-2">菜单规划</h4>
+                            <ul class="list-disc pl-6 mb-4">
+                                <li><strong>前期：</strong>简单刺身、基本寿司卷</li>
+                                <li><strong>中期：</strong>创意寿司、招牌菜品</li>
+                                <li><strong>后期：</strong>稀有料理、限定菜品</li>
+                            </ul>
+                            
+                            <h4 class="text-lg font-semibold mb-2">食材管理</h4>
+                            <ul class="list-disc pl-6 mb-4">
+                                <li>合理分配捕捞和采购</li>
+                                <li>注意食材新鲜度</li>
+                                <li>储备高价值食材</li>
+                            </ul>
+                            
+                            <h4 class="text-lg font-semibold mb-2">顾客服务</h4>
+                            <ul class="list-disc pl-6">
+                                <li>快速响应顾客需求</li>
+                                <li>维护餐厅环境卫生</li>
+                                <li>提升员工技能</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 进阶技巧 -->
+                    <div class="border-l-4 border-purple-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-3 text-purple-800">
+                            <i class="fas fa-star mr-2"></i>进阶技巧与秘籍
+                        </h3>
+                        <div class="prose max-w-none">
+                            <h4 class="text-lg font-semibold mb-2">赚钱技巧</h4>
+                            <ul class="list-disc pl-6 mb-4">
+                                <li>专注高价值鱼类捕捞</li>
+                                <li>完成每日委托任务</li>
+                                <li>合理定价寿司菜品</li>
+                                <li>参与特殊活动获取奖励</li>
+                            </ul>
+                            
+                            <h4 class="text-lg font-semibold mb-2">探索技巧</h4>
+                            <ul class="list-disc pl-6 mb-4">
+                                <li>制作深海地图标记重要位置</li>
+                                <li>寻找隐藏洞穴和宝藏</li>
+                                <li>利用声纳设备探测鱼群</li>
+                                <li>关注天气对海洋生物的影响</li>
+                            </ul>
+                            
+                            <h4 class="text-lg font-semibold mb-2">战斗技巧</h4>
+                            <ul class="list-disc pl-6">
+                                <li>掌握不同武器的使用时机</li>
+                                <li>学习鱼类的攻击模式</li>
+                                <li>合理使用道具和装备</li>
+                                <li>团队协作狩猎大型生物</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 详情模态框 -->
+    <div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-4xl w-full max-h-screen overflow-y-auto">
+                <div class="sticky top-0 bg-white border-b p-4 flex justify-between items-center">
+                    <h3 id="modalTitle" class="text-2xl font-bold"></h3>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div id="modalContent" class="p-6">
+                    <!-- 动态内容 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="dave-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

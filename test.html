@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潜水员戴夫网页测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .result { margin-left: 20px; }
+    </style>
+</head>
+<body>
+    <h1>潜水员戴夫网页功能测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 数据文件加载测试</h2>
+        <div id="dataTest" class="result">测试中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 海洋生物数据测试</h2>
+        <div id="creatureTest" class="result">测试中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 料理数据测试</h2>
+        <div id="dishTest" class="result">测试中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. 食材数据测试</h2>
+        <div id="ingredientTest" class="result">测试中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. 筛选功能测试</h2>
+        <div id="filterTest" class="result">测试中...</div>
+    </div>
+
+    <script src="dave-data.js"></script>
+    <script>
+        // 测试数据加载
+        function testDataLoading() {
+            try {
+                if (typeof gameData !== 'undefined' && gameData.creatures && gameData.dishes && gameData.ingredients) {
+                    document.getElementById('dataTest').innerHTML = '<span class="success">✓ 数据文件加载成功</span>';
+                    testCreatureData();
+                    testDishData();
+                    testIngredientData();
+                    testFiltering();
+                } else {
+                    document.getElementById('dataTest').innerHTML = '<span class="error">✗ 数据文件加载失败</span>';
+                }
+            } catch (error) {
+                document.getElementById('dataTest').innerHTML = `<span class="error">✗ 数据加载错误: ${error.message}</span>`;
+            }
+        }
+        
+        function testCreatureData() {
+            try {
+                const creatures = gameData.creatures;
+                if (creatures.length > 0) {
+                    const firstCreature = creatures[0];
+                    const hasRequiredFields = firstCreature.name && firstCreature.rarity && firstCreature.depth;
+                    document.getElementById('creatureTest').innerHTML = `
+                        <span class="success">✓ 海洋生物数据正常</span><br>
+                        数量: ${creatures.length}<br>
+                        示例: ${firstCreature.name} (${firstCreature.rarity}, ${firstCreature.depth}米)<br>
+                        字段完整性: ${hasRequiredFields ? '完整' : '不完整'}
+                    `;
+                } else {
+                    document.getElementById('creatureTest').innerHTML = '<span class="error">✗ 海洋生物数据为空</span>';
+                }
+            } catch (error) {
+                document.getElementById('creatureTest').innerHTML = `<span class="error">✗ 海洋生物数据测试错误: ${error.message}</span>`;
+            }
+        }
+        
+        function testDishData() {
+            try {
+                const dishes = gameData.dishes;
+                if (dishes.length > 0) {
+                    const firstDish = dishes[0];
+                    const hasIngredients = firstDish.ingredients && Array.isArray(firstDish.ingredients);
+                    document.getElementById('dishTest').innerHTML = `
+                        <span class="success">✓ 料理数据正常</span><br>
+                        数量: ${dishes.length}<br>
+                        示例: ${firstDish.name} (¥${firstDish.price})<br>
+                        食材数组: ${hasIngredients ? '正常' : '异常'}
+                    `;
+                } else {
+                    document.getElementById('dishTest').innerHTML = '<span class="error">✗ 料理数据为空</span>';
+                }
+            } catch (error) {
+                document.getElementById('dishTest').innerHTML = `<span class="error">✗ 料理数据测试错误: ${error.message}</span>`;
+            }
+        }
+        
+        function testIngredientData() {
+            try {
+                const ingredients = gameData.ingredients;
+                if (ingredients.length > 0) {
+                    const firstIngredient = ingredients[0];
+                    const hasFields = firstIngredient.name && firstIngredient.category;
+                    document.getElementById('ingredientTest').innerHTML = `
+                        <span class="success">✓ 食材数据正常</span><br>
+                        数量: ${ingredients.length}<br>
+                        示例: ${firstIngredient.name} (${firstIngredient.category})<br>
+                        字段完整性: ${hasFields ? '完整' : '不完整'}
+                    `;
+                } else {
+                    document.getElementById('ingredientTest').innerHTML = '<span class="error">✗ 食材数据为空</span>';
+                }
+            } catch (error) {
+                document.getElementById('ingredientTest').innerHTML = `<span class="error">✗ 食材数据测试错误: ${error.message}</span>`;
+            }
+        }
+        
+        function testFiltering() {
+            try {
+                // 测试搜索功能
+                const searchResults = gameData.creatures.filter(creature => 
+                    creature.name.toLowerCase().includes('热带')
+                );
+                
+                // 测试深度筛选
+                const depthResults = gameData.creatures.filter(creature => 
+                    creature.depth === '0-50'
+                );
+                
+                // 测试稀有度筛选
+                const rarityResults = gameData.creatures.filter(creature => 
+                    creature.rarity === 'common'
+                );
+                
+                const filteringWorks = searchResults.length > 0 && depthResults.length > 0 && rarityResults.length > 0;
+                
+                document.getElementById('filterTest').innerHTML = `
+                    <span class="${filteringWorks ? 'success' : 'error'}">${filteringWorks ? '✓' : '✗'} 筛选功能${filteringWorks ? '正常' : '异常'}</span><br>
+                    搜索测试 (热带): 找到 ${searchResults.length} 个<br>
+                    深度筛选 (0-50米): 找到 ${depthResults.length} 个<br>
+                    稀有度筛选 (常见): 找到 ${rarityResults.length} 个
+                `;
+            } catch (error) {
+                document.getElementById('filterTest').innerHTML = `<span class="error">✗ 筛选功能测试错误: ${error.message}</span>`;
+            }
+        }
+        
+        // 页面加载完成后运行测试
+        document.addEventListener('DOMContentLoaded', testDataLoading);
+    </script>
+</body>
+</html>
